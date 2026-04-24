@@ -374,6 +374,18 @@
   const SPEC_URL = "https://raw.githubusercontent.com/ivantheservant/church-promo-prompt-generator/main/spec.md";
 
   function generatePrompt() {
+    // BUG FIX #1: Force IME composition commit before reading values.
+    // Chinese/Japanese/Korean IMEs hold text in composition state until
+    // blur + compositionend fires. Without this, first click reads stale
+    // .value from the last-focused input.
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+    // Defer to next tick so compositionend + input events complete
+    setTimeout(_buildAndShowPrompt, 10);
+  }
+
+  function _buildAndShowPrompt() {
     const fields = {
       eventName: document.getElementById('eventName').value.trim(),
       eventType: document.getElementById('eventType').value,
