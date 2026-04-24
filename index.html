@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教會宣傳品 Prompt 生成器 | Church Promo Prompt Generator</title>
+<meta name="description" content="填表即得 AI 圖像 Prompt — 生成教會活動海報、單張、Social Media 宣傳品。By 串嘴大叔 Ivan / No-Nonsense Gospel.">
+<style>
+  :root {
+    --bg: #0F1419;
+    --bg-section: #1A2028;
+    --bg-input: #232932;
+    --border: rgba(255, 255, 255, 0.1);
+    --border-strong: rgba(255, 255, 255, 0.2);
+    --text: #E8E4D9;
+    --text-muted: #9A948A;
+    --text-dim: #6A655C;
+    --accent: #C73E3E;
+    --accent-warm: #D4AF6A;
+    --serif: 'Cormorant Garamond', 'Noto Serif TC', Georgia, serif;
+    --sans: 'Inter', -apple-system, 'Noto Sans TC', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .container { max-width: 760px; margin: 0 auto; }
+
+  /* Header */
+  header { text-align: center; padding: 2rem 0 3rem; border-bottom: 1px solid var(--border); margin-bottom: 3rem; }
+  .brand { display: inline-block; border: 1px solid var(--accent); color: var(--accent); font-family: var(--serif); font-size: 12px; letter-spacing: 0.25em; padding: 6px 16px; margin-bottom: 1.5rem; text-transform: uppercase; }
+  h1 { font-family: var(--serif); font-size: 2.4rem; font-weight: 500; letter-spacing: 0.02em; line-height: 1.2; margin-bottom: 0.5rem; }
+  h1 em { display: block; font-size: 1.2rem; font-style: italic; color: var(--text-muted); font-weight: 400; margin-top: 0.5rem; }
+  .tagline { font-family: var(--serif); font-style: italic; color: var(--accent-warm); font-size: 1.1rem; margin-top: 1rem; }
+  .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.75rem; }
+
+  /* Sections */
+  section { background: var(--bg-section); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; margin-bottom: 1.5rem; }
+  .section-marker { font-family: var(--serif); color: var(--text-dim); font-size: 1.5rem; line-height: 1; }
+  .section-header { display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 0.5rem; }
+  h2 { font-family: var(--serif); font-size: 1.6rem; font-weight: 500; color: var(--text); }
+  h2 em { font-style: italic; color: var(--text-muted); font-weight: 400; font-size: 1.05rem; margin-left: 0.4rem; }
+  .section-hint { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px dashed var(--border); }
+
+  /* Form grid */
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; }
+  .field-full { grid-column: 1 / -1; }
+  .field-label { display: block; font-size: 0.88rem; margin-bottom: 0.4rem; color: var(--text); }
+  .field-label em { font-style: italic; color: var(--text-muted); font-weight: 400; margin-left: 0.4rem; font-size: 0.82rem; }
+  .optional-badge { display: inline-block; background: rgba(154, 148, 138, 0.15); color: var(--text-muted); font-size: 10px; padding: 1px 7px; border-radius: 3px; margin-left: 0.5rem; letter-spacing: 0.05em; }
+
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; padding: 0.7rem 0.9rem;
+    background: var(--bg-input); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    font-family: var(--sans); font-size: 0.92rem;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-warm); }
+  textarea { min-height: 80px; resize: vertical; font-family: var(--sans); line-height: 1.5; }
+  select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%239A948A' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.9rem center; padding-right: 2.2rem; }
+  optgroup { color: var(--accent-warm); font-style: normal; font-weight: 500; }
+  optgroup option { color: var(--text); font-weight: 400; padding-left: 1rem; }
+
+  /* Checkbox group */
+  .checkbox-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+  .checkbox-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 0.88rem; transition: border-color 0.15s; }
+  .checkbox-item:hover { border-color: var(--border-strong); }
+  .checkbox-item input { cursor: pointer; accent-color: var(--accent-warm); }
+
+  /* Info box */
+  .info-box { background: rgba(199, 62, 62, 0.08); border: 1px solid rgba(199, 62, 62, 0.3); border-left: 3px solid var(--accent); border-radius: 6px; padding: 0.85rem 1rem; margin-top: 1rem; font-size: 0.85rem; color: var(--text); line-height: 1.65; }
+  .info-box strong { color: var(--accent); font-weight: 500; }
+
+  .hint-box { background: rgba(212, 175, 106, 0.06); border: 1px solid rgba(212, 175, 106, 0.2); border-radius: 6px; padding: 0.75rem 1rem; margin-top: 1rem; font-size: 0.82rem; color: var(--text-muted); }
+
+  /* Generate button */
+  .generate-section { text-align: center; padding: 2.5rem 2rem; }
+  button.generate { background: var(--accent); color: #fff; border: none; padding: 0.9rem 2.5rem; font-size: 1rem; font-family: var(--sans); font-weight: 500; letter-spacing: 0.05em; border-radius: 6px; cursor: pointer; transition: background 0.15s, transform 0.1s; }
+  button.generate:hover { background: #D44545; }
+  button.generate:active { transform: scale(0.98); }
+
+  /* Output */
+  .output-container { margin-top: 2rem; display: none; }
+  .output-container.visible { display: block; }
+  .output-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+  .output-label span { font-size: 0.88rem; color: var(--text-muted); }
+  .copy-btn { background: transparent; color: var(--accent-warm); border: 1px solid var(--accent-warm); padding: 0.4rem 1rem; font-size: 0.82rem; border-radius: 4px; cursor: pointer; font-family: var(--sans); transition: background 0.15s; }
+  .copy-btn:hover { background: rgba(212, 175, 106, 0.1); }
+  .copy-btn.copied { background: var(--accent-warm); color: var(--bg); }
+  pre.output { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 1.25rem; font-family: 'Courier New', monospace; font-size: 0.82rem; line-height: 1.65; color: var(--text); white-space: pre-wrap; word-break: break-word; max-height: 500px; overflow-y: auto; }
+
+  /* Footer */
+  footer { text-align: center; padding: 3rem 1rem 1rem; color: var(--text-dim); font-size: 0.82rem; line-height: 1.8; }
+  footer a { color: var(--text-muted); text-decoration: none; border-bottom: 1px dotted var(--text-dim); }
+  footer a:hover { color: var(--accent-warm); border-bottom-color: var(--accent-warm); }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    body { padding: 1rem 0.75rem 3rem; }
+    section { padding: 1.5rem 1.25rem; }
+    h1 { font-size: 1.9rem; }
+    h1 em { font-size: 1rem; }
+    h2 { font-size: 1.3rem; }
+    .field-grid { grid-template-columns: 1fr; }
+    .checkbox-group { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="brand">No-Nonsense Gospel</div>
+  <h1>教會宣傳品 Prompt 生成器<em>Church Promo Prompt Generator</em></h1>
+  <p class="tagline">「工具為牧養服務。」</p>
+  <p class="subtitle">A prompt-builder based on 串嘴大叔Ivan's ministry workflow · 牧養教會宣傳品設計</p>
+</header>
+
+<section>
+  <div class="section-header">
+    <span class="section-marker">§1</span>
+    <h2>基本資料<em>Basic Info</em></h2>
+  </div>
+  <p class="section-hint">先告訴我活動嘅基本資料。Tell me about the event basics.</p>
+  <div class="field-grid">
+    <div>
+      <label class="field-label">活動名稱<em>Event name</em></label>
+      <input type="text" id="eventName" placeholder="例：平安夜佈道會">
+    </div>
+    <div>
+      <label class="field-label">活動類型<em>Event type</em></label>
+      <select id="eventType">
+        <option value="佈道會">佈道會 Evangelistic Service</option>
+        <option value="主日崇拜">主日崇拜 Sunday Worship</option>
+        <option value="青年聚會">青年聚會 Youth Gathering</option>
+        <option value="受洗禮">受洗禮 Baptism</option>
+        <option value="聖誕節目">聖誕節目 Christmas</option>
+        <option value="復活節">復活節 Easter</option>
+        <option value="受難節">受難節 Good Friday</option>
+        <option value="退修會">退修會 Retreat</option>
+        <option value="關懷聚會">關懷聚會 Pastoral Care</option>
+        <option value="兒童事工">兒童事工 Children Ministry</option>
+        <option value="特別講座">特別講座 Special Lecture</option>
+        <option value="婚禮">婚禮 Wedding</option>
+        <option value="安息禮拜">安息禮拜 Memorial Service</option>
+        <option value="家庭日">家庭日 Family Day</option>
+        <option value="宣教分享">宣教分享 Mission Sharing</option>
+        <option value="社區外展">社區外展 Community Outreach</option>
+        <option value="母親節">母親節 Mother's Day</option>
+        <option value="父親節">父親節 Father's Day</option>
+        <option value="禱告會">禱告會 Prayer Meeting</option>
+        <option value="門訓課程">門訓課程 Discipleship Course</option>
+        <option value="小組聚會">小組聚會 Small Group</option>
+        <option value="其他">其他 Other</option>
+      </select>
+    </div>
+    <div>
+      <label class="field-label">日期<em>Date</em></label>
+      <input type="text" id="eventDate" placeholder="例：24 December 2026 / 2026年12月24日">
+    </div>
+    <div>
+      <label class="field-label">時間<em>Time</em></label>
+      <input type="text" id="eventTime" placeholder="例：7:30 PM">
+    </div>
+    <div class="field-full">
+      <label class="field-label">地點<em>Venue</em></label>
+      <input type="text" id="eventVenue" placeholder="例：ECF Holy Word Church 播道會聖道堂">
+    </div>
+    <div>
+      <label class="field-label">目標觀眾<em>Target audience</em></label>
+      <select id="audience">
+        <option value="全教會">全教會 All church</option>
+        <option value="未信朋友">未信朋友 Non-believers</option>
+        <option value="青少年">青少年 Youth</option>
+        <option value="家庭">家庭 Families</option>
+        <option value="長者">長者 Seniors</option>
+        <option value="女性">女性 Women</option>
+        <option value="男性">男性 Men</option>
+        <option value="職青">職青 Young Professionals</option>
+        <option value="兒童">兒童 Children</option>
+      </select>
+    </div>
+    <div>
+      <label class="field-label">語言<em>Language on poster</em></label>
+      <select id="language">
+        <option value="繁中">只繁體中文 Traditional Chinese only</option>
+        <option value="英文">只英文 English only</option>
+        <option value="中英雙語">中英雙語 Bilingual TC+EN</option>
+        <option value="粵國英三語">粵國英三語 Trilingual</option>
+      </select>
+    </div>
+    <div class="field-full">
+      <label class="field-label">規格用途<em>Format</em></label>
+      <select id="format">
+        <option value="A4 直向印刷">A4 直向印刷 A4 portrait print (2:3)</option>
+        <option value="A3 直向印刷">A3 直向印刷 A3 portrait print (2:3)</option>
+        <option value="IG Feed 正方">IG Feed 正方 Square (1:1)</option>
+        <option value="IG Story / Reel 直向">IG Story / Reel (9:16)</option>
+        <option value="FB Cover 橫向">FB Cover 橫向 (16:9)</option>
+        <option value="YouTube Thumbnail">YouTube Thumbnail (16:9)</option>
+        <option value="WhatsApp 分享方形">WhatsApp 分享方形 (1:1)</option>
+        <option value="橫額 Banner">橫額 Banner (21:9)</option>
+      </select>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-header">
+    <span class="section-marker">§2</span>
+    <h2>內容主題<em>Content &amp; Theme</em></h2>
+  </div>
+  <p class="section-hint">海報上要出現嘅文字內容。Text that will appear on the poster.</p>
+  <div class="field-grid">
+    <div class="field-full">
+      <label class="field-label">主標題<em>Main title</em></label>
+      <input type="text" id="mainTitle" placeholder="通常同活動名稱一樣，也可不同。例：「平安夜 2026」">
+    </div>
+    <div class="field-full">
+      <label class="field-label">副標題<em>Subtitle</em><span class="optional-badge">OPTIONAL</span></label>
+      <input type="text" id="subtitle" placeholder="例：「願平安歸與你」/ &quot;Peace be with you&quot;">
+    </div>
+    <div class="field-full">
+      <label class="field-label">經文引用<em>Scripture reference</em><span class="optional-badge">OPTIONAL</span></label>
+      <input type="text" id="scripture" placeholder="例：約翰福音 3:16 / John 3:16（中文用和合本，英文用 NIV）">
+    </div>
+    <div class="field-full">
+      <label class="field-label">核心訊息<em>Key message</em><span class="optional-badge">OPTIONAL</span></label>
+      <textarea id="keyMessage" placeholder="活動 theme 或特別想傳達嘅訊息..."></textarea>
+    </div>
+    <div class="field-full">
+      <label class="field-label">報名／聯絡資訊<em>Contact / RSVP</em><span class="optional-badge">OPTIONAL</span></label>
+      <input type="text" id="contact" placeholder="例：RSVP: 021-XXX-XXXX / Scan QR code to register">
+    </div>
+    <div class="field-full">
+      <label class="field-label">必須出現元素<em>Required elements</em><span class="optional-badge">OPTIONAL</span></label>
+      <div class="checkbox-group">
+        <label class="checkbox-item"><input type="checkbox" name="element" value="教會 logo"> 教會 logo</label>
+        <label class="checkbox-item"><input type="checkbox" name="element" value="QR code"> QR code</label>
+        <label class="checkbox-item"><input type="checkbox" name="element" value="講員相片"> 講員相片 Speaker photo</label>
+        <label class="checkbox-item"><input type="checkbox" name="element" value="贊助資訊"> 贊助資訊 Sponsor info</label>
+      </div>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>💡 想包含教會 logo 或參考圖？</strong><br>
+    呢個 generator 自己唔處理圖片，但產生嘅 prompt 會叫 AI 處理。Copy prompt 後，去 Claude / ChatGPT / Gemini 對話時同時上傳你嘅相片，AI 會一齊睇埋。
+  </div>
+</section>
+
+<section>
+  <div class="section-header">
+    <span class="section-marker">§3</span>
+    <h2>設計風格<em>Design Style</em></h2>
+  </div>
+  <p class="section-hint">唔識揀？揀「讓 AI 決定」就可以。Let AI decide if unsure.</p>
+  <div class="field-grid">
+    <div class="field-full">
+      <label class="field-label">風格<em>Style</em></label>
+      <select id="style">
+        <option value="auto">✨ 讓 AI 決定 Let AI decide（推薦 · recommended）</option>
+        <optgroup label="莊嚴感 Solemn">
+          <option value="現代簡約">① 現代簡約 Modern Minimalist</option>
+          <option value="聖經古典">⑦ 聖經古典 Classical Biblical</option>
+        </optgroup>
+        <optgroup label="活力感 Energy">
+          <option value="粗體字體主導">⑤ 粗體字體主導 Bold Typography-Led</option>
+          <option value="幾何現代">⑨ 幾何現代 Geometric Modern</option>
+        </optgroup>
+        <optgroup label="溫暖感 Warm">
+          <option value="復古懷舊">③ 復古懷舊 Vintage / Retro</option>
+          <option value="手寫親和">④ 手寫親和 Handwritten &amp; Personal</option>
+          <option value="手繪插畫">⑥ 手繪插畫 Hand-drawn Illustrated</option>
+          <option value="水彩柔和">⑩ 水彩柔和 Watercolour Soft</option>
+        </optgroup>
+        <optgroup label="現代感 Modern">
+          <option value="編輯式拼貼">② 編輯式拼貼 Editorial Collage</option>
+          <option value="攝影主導">⑧ 攝影主導 Photography-Led</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="field-full">
+      <label class="field-label">品牌色／特別色彩要求<em>Brand colour override</em><span class="optional-badge">OPTIONAL</span></label>
+      <input type="text" id="brandColour" placeholder="例：教會 brand 用 #1A4D6D 深藍 + #C9A355 金">
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-header">
+    <span class="section-marker">§4</span>
+    <h2>版面<em>Layout</em></h2>
+  </div>
+  <p class="section-hint">唔識揀？揀「讓 AI 決定」就可以。Let AI decide if unsure.</p>
+  <div>
+    <label class="field-label">版面選擇<em>Layout choice</em></label>
+    <select id="layout">
+      <option value="auto">✨ 讓 AI 決定 Let AI decide（推薦 · recommended）</option>
+      <option value="上圖下文">① 上圖下文 Hero-Image-Top（最通用 most versatile）</option>
+      <option value="左右分割">② 左右分割 Split Design</option>
+      <option value="滿版底圖">③ 滿版底圖 Full-Bleed with Overlay</option>
+      <option value="字體為王">④ 字體為王 Typography-First</option>
+      <option value="拼貼式">⑤ 拼貼式 Collage Layout</option>
+      <option value="對稱居中">⑥ 對稱居中 Centered Symmetrical</option>
+    </select>
+  </div>
+</section>
+
+<section>
+  <div class="section-header">
+    <span class="section-marker">§5</span>
+    <h2>AI 圖像平台<em>Target Platform</em></h2>
+  </div>
+  <p class="section-hint">你打算用邊個平台生成最終圖像？Which platform will you use?</p>
+  <div>
+    <label class="field-label">平台<em>Platform</em></label>
+    <select id="platform">
+      <option value="Nano Banana Pro">👑 Nano Banana Pro / 2（Gemini 3 Pro Image）— 中文海報首選</option>
+      <option value="ChatGPT Image">ChatGPT Image / GPT Image 1.5 — 英文強、藝術性佳</option>
+      <option value="Midjourney">Midjourney v6+ — 純視覺／無字背景</option>
+      <option value="Canva Magic Design">Canva Magic Design — 可編輯模板</option>
+      <option value="Adobe Firefly">Adobe Firefly / Express — 商業授權安全</option>
+    </select>
+  </div>
+  <div class="hint-box" id="platformHint">
+    💡 如果你嘅海報有超過 8 個中文字，強烈建議用 <strong>Nano Banana Pro</strong>。其他平台生成嘅中文常會有錯字。
+  </div>
+</section>
+
+<section>
+  <div class="section-header">
+    <span class="section-marker">§6</span>
+    <h2>其他備註<em>Other Notes</em></h2>
+  </div>
+  <p class="section-hint">特別要求或想避免嘅嘢。Special requirements or things to avoid.</p>
+  <div>
+    <label class="field-label">備註<em>Notes</em><span class="optional-badge">OPTIONAL</span></label>
+    <textarea id="notes" placeholder="例：唔好用卡通人物 / 必須有白鴿元素 / 要模仿某張參考圖風格..."></textarea>
+  </div>
+</section>
+
+<section class="generate-section">
+  <button class="generate" onclick="generatePrompt()">✨ 生成 Prompt · Generate</button>
+  <div class="output-container" id="outputContainer">
+    <div class="output-label">
+      <span>複製以下 prompt，貼到你揀咗嘅 AI 對話平台 · Copy and paste to your AI chat</span>
+      <button class="copy-btn" id="copyBtn" onclick="copyPrompt()">複製 Copy</button>
+    </div>
+    <pre class="output" id="output"></pre>
+  </div>
+</section>
+
+<footer>
+  由 <a href="https://www.youtube.com/@nononsensegospel" target="_blank">串嘴大叔 Ivan · No-Nonsense Gospel</a> 出品<br>
+  Spec &amp; source open on GitHub · Feedback welcome<br>
+  <span style="color: var(--text-dim); font-size: 0.75rem;">v1.0 · 2026-04</span>
+</footer>
+
+</div>
+
+<script>
+  const SPEC_URL = "https://raw.githubusercontent.com/ivantheservant/church-promo-prompt-generator/main/spec.md";
+
+  function generatePrompt() {
+    const fields = {
+      eventName: document.getElementById('eventName').value.trim(),
+      eventType: document.getElementById('eventType').value,
+      eventDate: document.getElementById('eventDate').value.trim(),
+      eventTime: document.getElementById('eventTime').value.trim(),
+      eventVenue: document.getElementById('eventVenue').value.trim(),
+      audience: document.getElementById('audience').value,
+      language: document.getElementById('language').value,
+      format: document.getElementById('format').value,
+      mainTitle: document.getElementById('mainTitle').value.trim(),
+      subtitle: document.getElementById('subtitle').value.trim(),
+      scripture: document.getElementById('scripture').value.trim(),
+      keyMessage: document.getElementById('keyMessage').value.trim(),
+      contact: document.getElementById('contact').value.trim(),
+      style: document.getElementById('style').value,
+      brandColour: document.getElementById('brandColour').value.trim(),
+      layout: document.getElementById('layout').value,
+      platform: document.getElementById('platform').value,
+      notes: document.getElementById('notes').value.trim()
+    };
+
+    const elements = Array.from(document.querySelectorAll('input[name="element"]:checked'))
+      .map(el => el.value).join('、') || '（無 none）';
+
+    const fmt = (val, fallback = '（未填 not provided）') => val || fallback;
+
+    const prompt = `請先 fetch 以下 URL 取得完整嘅 prompt 規格 spec，跟住根據下面我提供嘅資料產出一段可以直接貼到 AI 圖像平台嘅 image generation prompt：
+
+Please fetch this spec URL first, then based on the form data below, produce an image generation prompt ready to paste into the target AI image platform:
+
+📋 SPEC URL:
+${SPEC_URL}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+【§1 基本資料 Basic Info】
+- 活動名稱 Event name: ${fmt(fields.eventName)}
+- 活動類型 Event type: ${fields.eventType}
+- 日期 Date: ${fmt(fields.eventDate)}
+- 時間 Time: ${fmt(fields.eventTime)}
+- 地點 Venue: ${fmt(fields.eventVenue)}
+- 目標觀眾 Target audience: ${fields.audience}
+- 語言 Language on poster: ${fields.language}
+- 規格 Format: ${fields.format}
+
+【§2 內容主題 Content & Theme】
+- 主標題 Main title: ${fmt(fields.mainTitle)}
+- 副標題 Subtitle: ${fmt(fields.subtitle)}
+- 經文 Scripture: ${fmt(fields.scripture)}
+- 核心訊息 Key message: ${fmt(fields.keyMessage)}
+- 聯絡資訊 Contact / RSVP: ${fmt(fields.contact)}
+- 必須出現元素 Required elements: ${elements}
+
+【§3 風格 Style】: ${fields.style}
+${fields.brandColour ? `【品牌色 Brand colour】: ${fields.brandColour}` : ''}
+
+【§4 版面 Layout】: ${fields.layout}
+
+【§5 圖像平台 Platform】: ${fields.platform}
+
+${fields.notes ? `【§6 其他備註 Other notes】: ${fields.notes}` : ''}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+請按照 spec 嘅要求：
+1. 根據上面資料產出一段 image generation prompt
+2. 用 \`\`\`程式碼區塊包住最終 prompt，方便我一鍵複製
+3. 簡短說明你做咗乜選擇同埋點用
+
+Please follow the spec to:
+1. Generate the image generation prompt based on the form data above
+2. Wrap the final prompt in a code block for easy copy
+3. Briefly explain your design choices and usage instructions`;
+
+    document.getElementById('output').textContent = prompt;
+    document.getElementById('outputContainer').classList.add('visible');
+    setTimeout(() => {
+      document.getElementById('outputContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+
+  function copyPrompt() {
+    const text = document.getElementById('output').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyBtn');
+      const originalText = btn.textContent;
+      btn.textContent = '✓ 已複製 Copied';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  document.getElementById('language').addEventListener('change', function(e) {
+    const hint = document.getElementById('platformHint');
+    const hasChinese = e.target.value.includes('中');
+    if (hasChinese) {
+      hint.style.display = 'block';
+      hint.innerHTML = '💡 你嘅海報有中文字。強烈建議用 <strong>Nano Banana Pro</strong>（中文渲染 94% 準確率）。';
+    } else {
+      hint.innerHTML = '💡 純英文海報可以用任何平台。ChatGPT Image 和 Nano Banana Pro 都表現出色。';
+    }
+  });
+</script>
+</body>
+</html>
